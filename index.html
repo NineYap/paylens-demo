@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayLens Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a product demo a lecturer explores alone, calm and exact
+   IDEA a demo bench: the shipped phone app beside the shop till, with the engine room open behind it
+   PICTURE the phone running PayLens, its One Limit drawn as a lens ring that empties as she borrows
+   COLOUR stone ground, black ink, brick accent, white panels; night #171513
+   TYPE Schibsted Grotesk for everything
+   LAYOUT laptop: tour strip across the top, phone left, shop and engine stacked right; phone: tour, phone, shop, engine */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#221f1c);--ink:light-dark(#14110f,#f1ede8);--mute:light-dark(#5f5850,#b0a89f);--line:light-dark(#cfc9c0,#3b3631);--brick:light-dark(#c8371e,#ef6b50);--soft:light-dark(#f3f0ec,#2b2723)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(16px,3vw)}
+h1{font-size:clamp(32px,4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.lede{margin:0;color:var(--mute);max-width:68ch}
+.tour{margin-top:20px;background:var(--ink);color:var(--bg);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:center}
+.tour h2{margin:0;font-size:20px;line-height:1.2}
+.tour p{margin:4px 0 0;max-width:80ch;opacity:.9}
+.tour .n{font-size:14px;opacity:.75}
+.tbtn{display:flex;gap:8px;flex-wrap:wrap}
+.tbtn button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid color-mix(in srgb,var(--bg) 40%,transparent);background:transparent;color:var(--bg);font-weight:600}
+.tbtn .go{background:var(--brick);border-color:var(--brick);color:#fff}
+.dots{grid-column:1/-1;display:flex;gap:6px}
+.dots button{flex:1;height:8px;min-height:0;border:0;border-radius:4px;background:color-mix(in srgb,var(--bg) 30%,transparent);padding:0}
+.dots button.d{background:color-mix(in srgb,var(--bg) 75%,transparent)}
+.dots button.c{background:var(--brick)}
+.bench{display:grid;grid-template-columns:372px minmax(0,1fr);gap:24px;margin-top:24px;align-items:start}
+.left{position:sticky;top:16px}
+.right{display:grid;gap:24px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.panel h2{font-size:24px;line-height:1.1;margin:0 0 4px;letter-spacing:-.01em}
+.sub{margin:0 0 14px;color:var(--mute);font-size:14px}
+.items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.item{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--soft);text-align:left;min-height:44px}
+.item b{display:block}
+.item span{color:var(--mute);font-size:14px;white-space:nowrap}
+.item.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pay{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.pay button{flex:1 1 180px;min-height:48px;border-radius:10px;border:0;font-weight:700;color:#fff}
+.pA{background:#1f4e5f}.pB{background:#5a3a78}
+.res{border-radius:10px;padding:14px;border:1px solid var(--line)}
+.res.ok{border-color:var(--ink)}
+.res.no{border-color:var(--brick)}
+.res h3{margin:0 0 4px;font-size:18px}
+.res.no h3{color:var(--brick)}
+.res p{margin:4px 0 0;font-size:15px}
+.orders{margin-top:14px;font-size:15px}
+.orders div{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.sbtn{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--ink);background:transparent;font-weight:600}
+.eng{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
+.fig{position:relative;min-height:260px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;font-size:13px;fill:var(--mute)}
+.eq{font-size:15px;display:grid;gap:2px}
+.eq div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.eq b{white-space:nowrap}
+.eq .tot{border-bottom:0;font-size:18px}
+.agg{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.agg h3{font-size:16px;margin:0 0 6px}
+.agg p{margin:0 0 6px;font-size:15px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+pre{margin:0;background:var(--soft);border-radius:8px;padding:10px;overflow-x:auto;white-space:pre}
+.foot{margin-top:24px;font-size:14px;color:var(--mute)}
+/* phone */
+.phone{width:360px;max-width:100%;margin:0 auto;background:#121110;border-radius:46px;padding:11px;box-shadow:0 1px 0 #3a3632 inset,0 18px 40px -24px rgba(0,0,0,.6)}
+.scr{--b:#f6f4f1;--c:#fff;--k:#14110f;--m:#6b645c;--l:#e5e0d9;--r:#c8371e;color-scheme:light;background:var(--b);color:var(--k);border-radius:36px;height:720px;display:flex;flex-direction:column;overflow:hidden;font-size:15px}
+.st{display:flex;justify-content:space-between;align-items:center;padding:12px 24px 4px;font-weight:600;font-size:14px}
+.ah{display:flex;align-items:center;gap:8px;padding:6px 18px 10px;font-weight:800;font-size:18px}
+.ab{flex:1;overflow-y:auto;padding:0 16px 16px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--l);background:var(--c);padding:6px 4px 14px}
+.tabs button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:11px;color:var(--m);min-height:44px;padding:4px 0}
+.tabs button.on{color:var(--r);font-weight:700}
+.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.card{background:var(--c);border:1px solid var(--l);border-radius:16px;padding:14px;margin-top:12px}
+.card h4{margin:0 0 6px;font-size:15px}
+.card p{margin:4px 0;color:var(--m);font-size:14px}
+.big{font-size:24px;font-weight:800;line-height:1.15;margin:8px 0 6px;letter-spacing:-.01em}
+.ab .btn{display:block;width:100%;min-height:46px;border-radius:12px;border:0;background:var(--k);color:#fff;font-weight:700;margin-top:12px}
+.ab .btn.alt{background:var(--c);color:var(--k);border:1px solid var(--k)}
+.ab .btn.red{background:var(--r)}
+.note{background:var(--k);color:#fff;border-radius:14px;padding:10px 12px;margin-top:10px;font-size:14px}
+.note b{display:block}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--l)}
+.row:first-of-type{border-top:0}
+.row small{display:block;color:var(--m);font-size:12.5px}
+.pill{border:1px solid var(--k);background:none;border-radius:999px;min-height:36px;padding:0 14px;font-weight:700;font-size:13px;white-space:nowrap}
+.ring{display:grid;place-items:center;margin-top:6px;position:relative}
+.ring .c{position:absolute;text-align:center}
+.ring .c b{display:block;font-size:30px;line-height:1;letter-spacing:-.02em}
+.ring .c span{font-size:13px;color:var(--m)}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
+.tg{width:52px;height:32px;border-radius:16px;border:0;background:#cfc9c0;position:relative;flex:none}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
+.tg.on{background:var(--r)}
+.tg.on::after{left:23px}
+input[type=range]{width:100%;accent-color:var(--r);min-height:32px}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px;margin-top:8px}
+.fr select,.fr input{min-height:42px;border:1px solid #bdb6ad;border-radius:10px;padding:0 8px;background:#fff;font-size:16px;width:100%}
+.ok{color:#14110f}.bad{color:var(--r)}
+.dotrow{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.dotrow i{width:14px;height:14px;border-radius:50%;background:var(--k)}
+.dotrow i.l{background:var(--r)}
+.kyc{border-radius:12px;background:linear-gradient(135deg,#dfe7ef,#c8d3df);height:120px;position:relative;margin-top:10px;overflow:hidden}
+.kyc i{position:absolute;left:96px;height:8px;border-radius:4px;background:#97a5b4}
+.kyc .ph{position:absolute;left:14px;top:22px;width:66px;height:78px;border-radius:8px;background:#a9b6c4}
+.chk{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--k);color:#fff;font-size:13px;vertical-align:-5px;margin-right:6px}
+.muted{color:var(--m)}
+@media (prefers-reduced-motion:reduce){.tg::after{transition:none}}
+@media (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}.left{position:static}.eng,.agg{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.tour{grid-template-columns:minmax(0,1fr)}.items{grid-template-columns:minmax(0,1fr)}.scr{height:680px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>PayLens demo</h1>
+  <p class="lede">One affordability limit shared by every BNPL app. Follow the tour, or tap around the phone and the shop yourself.</p>
+  <div class="tour" id="tour"></div>
+  <div class="bench">
+    <div class="left"><div class="phone"><div class="scr">
+      <div class="st"><span>9:41</span><svg width="58" height="14" viewBox="0 0 58 14" aria-hidden="true"><g fill="#14110f"><rect x="0" y="9" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="8" rx="1"/><rect x="10" y="3" width="3" height="11" rx="1"/><rect x="15" y="0" width="3" height="14" rx="1"/><rect x="28" y="2" width="24" height="11" rx="3" fill="none" stroke="#14110f" stroke-width="1.5"/><rect x="31" y="5" width="15" height="5" rx="1"/><rect x="53" y="5" width="2" height="5" rx="1"/></g></svg></div>
+      <div class="ah"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#c8371e" stroke-width="3.5"/><circle cx="12" cy="12" r="3" fill="#14110f"/></svg>PayLens</div>
+      <div class="ab" id="ab"></div>
+      <nav class="tabs" id="tabs"></nav>
+    </div></div></div>
+    <div class="right">
+      <section class="panel" id="shop"></section>
+      <section class="panel" id="eng"></section>
+    </div>
+  </div>
+  <p class="foot">Prototype for the FIN313 FinTech Venture proposal (Group 2A). Aisyah, the Demo Store, LekasPay, SenangLater, Bank Demo and ReLoop are fictional, and the bank statement is sample data. The engine follows the proposal's rules: a 30-day cash-flow forecast, a reserve of 15% of monthly net income, and 3 monthly instalments.</p>
+</div>
+<script>
+{
+const P={A:{n:'LekasPay',cls:'pA'},B:{n:'SenangLater',cls:'pB'}};
+const ITEMS=[{n:'Bluetooth speaker',p:300},{n:'Desk chair',p:270},{n:'Smartphone',p:1499}];
+const START=1100,DAILY=25,NET=2800,RES=Math.round(NET*.15);
+const INC=[{d:8,a:1200,t:'Part-time pay'},{d:22,a:1600,t:'Freelance payment'}];
+const BILLS=[{d:3,a:58,t:'Phone bill'},{d:5,a:100,t:'PTPTN loan'},{d:25,a:600,t:'Rent'}];
+const D0=new Date(2026,11,7);
+const fd=d=>{const x=new Date(D0);x.setDate(x.getDate()+d);return x.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+const rm=n=>'RM'+Math.round(n).toLocaleString('en-US');
+const sum=a=>a.reduce((s,x)=>s+x,0);
+const BASE=Array.from({length:30},(_,d)=>START-DAILY*(d+1)+sum(INC.filter(e=>e.d<=d).map(e=>e.a))-sum(BILLS.filter(e=>e.d<=d).map(e=>e.a)));
+const lowOf=a=>a.reduce((m,v,i)=>v<m.v?{v,i}:m,{v:Infinity,i:0});
+const BLOW=lowOf(BASE);
+const LIMIT=Math.floor((BLOW.v-RES)*3/10)*10;
+const fresh=()=>({ob:0,kyc:false,con:{A:true,B:true},limit:0,cap:null,paused:false,
+  plans:[{id:1,p:'A',item:'Wireless headphones',total:360,n:3,paid:120,due:7,ret:false,flex:null,store:false},
+         {id:2,p:'B',item:'Textbooks',total:270,n:3,paid:90,due:13,ret:false,flex:null,store:false}],
+  paidNow:0,tab:'home',step:0,done:[],item:0,last:null,note:null,pass:{on:11,late:0,code:null},missed:false,quote:false,
+  flex:{pid:1,rows:null,res:null,sent:false},nid:3});
+let S=fresh();
+const each=pl=>pl.total/pl.n;
+const owed=pl=>pl.ret?0:Math.max(0,pl.total-pl.paid);
+const nextAmt=pl=>pl.flex&&pl.flex.length?pl.flex[0].a:Math.min(each(pl),owed(pl));
+const nextDue=pl=>pl.flex&&pl.flex.length?pl.flex[0].d:pl.due;
+const active=()=>S.plans.filter(pl=>owed(pl)>0);
+const owedBy=k=>sum(active().filter(pl=>pl.p===k).map(owed));
+const used=()=>sum(active().map(owed));
+const eff=()=>S.cap?Math.min(S.limit,S.cap):S.limit;
+const rem=()=>S.paused?0:Math.max(0,eff()-used());
+function dues(over){
+  const out=[];
+  for(const pl of active()){
+    if(over&&over.pid===pl.id) over.rows.forEach(r=>out.push(r));
+    else if(pl.flex) pl.flex.forEach(r=>out.push(r));
+    else out.push({d:pl.due,a:nextAmt(pl)});
+  }
+  return out.filter(r=>r.d<30);
+}
+const path=over=>{const ds=dues(over);return BASE.map((c,d)=>c-S.paidNow-sum(ds.filter(r=>r.d<=d).map(r=>r.a)))};
+
+function statement(){S.ob=4;S.kyc=true;S.limit=LIMIT;S.tab='home';S.note={t:'Your One Limit is '+rm(LIMIT),x:'It applies across LekasPay and SenangLater together. '+rm(rem())+' is free right now.'}}
+function checkout(k){
+  const it=ITEMS[S.item];
+  if(S.ob<4){S.last={k,err:'Aisyah has not finished setting up PayLens on the phone yet, so '+P[k].n+' can only use its own records.'};return}
+  if(!S.con[k]){S.last={k,err:'Aisyah did not connect '+P[k].n+', so it cannot see her One Limit.'};return}
+  const before=rem(),own=owedBy(k),a=owedBy('A'),b=owedBy('B'),mask=1000+Math.floor(Math.random()*9000),ms=18+Math.floor(Math.random()*40);
+  const ok=!S.paused&&it.p<=before;
+  if(ok)S.plans.push({id:S.nid++,p:k,item:it.n,total:it.p,n:3,paid:0,due:30,ret:false,flex:null,store:true});
+  S.last={k,item:it.n,amt:it.p,ok,before,after:rem(),own,a,b,mask,ms,paused:S.paused};
+  S.note=ok?{t:P[k].n+' approved '+rm(it.p),x:'3 monthly instalments of '+rm(it.p/3)+'. '+rm(rem())+' of your One Limit is left.'}
+    :{t:P[k].n+' declined '+rm(it.p),x:S.paused?'You paused new BNPL purchases on all apps.':'Only '+rm(before)+' of your One Limit is left.'};
+}
+function pay(id){const pl=S.plans.find(x=>x.id===id);if(!pl)return;const amt=nextAmt(pl);pl.paid+=amt;S.paidNow+=amt;
+  if(pl.flex&&pl.flex.length)pl.flex.shift();else pl.due+=30;S.pass.on++;
+  S.note={t:'Paid '+rm(amt)+' to '+P[pl.p].n,x:'Your One Limit is restored by '+rm(amt)+'. '+rm(rem())+' is free now.'}}
+function giveBack(id){const pl=S.plans.find(x=>x.id===id);if(!pl||pl.ret)return;const o=owed(pl);pl.ret=true;S.paidNow-=pl.paid;
+  S.note={t:'RefundGuard: '+pl.item+' return approved',x:P[pl.p].n+' balance cut by '+rm(o)+' today, before any instalment falls due.'+(pl.paid?' '+rm(pl.paid)+' already paid comes back to you.':'')}}
+function initRows(){const pl=S.plans.find(x=>x.id===S.flex.pid&&owed(x)>0)||active()[0];if(!pl)return;S.flex.pid=pl.id;const o=owed(pl);
+  const a=Math.round(o/6/10)*10,b=Math.round((o-a)/2/10)*10;S.flex.rows=[{d:7,a},{d:9,a:b},{d:23,a:o-a-b}];S.flex.res=null;S.flex.sent=false}
+function testFlex(){const pl=S.plans.find(x=>x.id===S.flex.pid);if(!pl||!S.flex.rows)return;
+  const std=lowOf(path()),mine=lowOf(path({pid:pl.id,rows:S.flex.rows})),sumOK=Math.abs(sum(S.flex.rows.map(r=>r.a))-owed(pl))<0.5;
+  S.flex.res={std,mine,sumOK,pass:sumOK&&mine.v>=RES}}
+function sendFlex(){S.flex.sent=true;const pl=S.plans.find(x=>x.id===S.flex.pid);S.note={t:'Flexible Plan sent to '+P[pl.p].n,x:'PayLens confirmed it is affordable. '+P[pl.p].n+' decides whether to accept.'}}
+function acceptFlex(){const pl=S.plans.find(x=>x.id===S.flex.pid);pl.flex=S.flex.rows.map(r=>({...r})).sort((x,y)=>x.d-y.d);
+  S.note={t:P[pl.p].n+' accepted your Flexible Plan',x:'Your next payment is '+rm(pl.flex[0].a)+' on '+fd(pl.flex[0].d)+'.'};S.flex={pid:pl.id,rows:null,res:null,sent:false}}
+function share(){const r=()=>Math.random().toString(36).slice(2,6).toUpperCase();S.pass.code='PL-'+r()+'-'+r();S.note={t:'Credit Passport shared with Bank Demo',x:'The bank pays RM5 to open the verified copy. It is free for you.'}}
+function miss(){if(S.missed)return;S.missed=true;S.pass.late++;S.note={t:'Missed: SenangLater RM90 due 20 Dec',x:'Your BNPL can be suspended after two missed payments. See Settle for a way out.'}}
+
+const TOUR=[
+ {t:'Sign up with e-KYC and consent',x:'Aisyah, 23, verifies her identity and agrees to let LekasPay and SenangLater share her BNPL balances with PayLens.',go(){S.ob=Math.max(S.ob,3);S.kyc=true}},
+ {t:'Upload a bank statement',x:'PayLens reads her income and bills, forecasts her balance for the next 30 days and sets one limit for all her BNPL apps. The engine panel shows the working.',go(){statement()}},
+ {t:'Buy at LekasPay',x:'At checkout, LekasPay asks PayLens how much of her One Limit is left. The RM300 speaker fits, so LekasPay approves it.',go(){S.item=0;checkout('A')}},
+ {t:'Try SenangLater next',x:'The speaker drew from the same limit, so SenangLater must decline the RM270 chair. On its own records SenangLater sees only RM180 owed and would likely have said yes.',go(){S.item=1;checkout('B')}},
+ {t:'Repay, then try again',x:'She pays her RM90 SenangLater instalment early. Each repayment restores her limit, so the chair now fits.',go(){pay(2);S.item=1;checkout('B')}},
+ {t:'Pause new BNPL',x:'In Control she can lower her own limit or pause new BNPL on every app at once. Both providers decline new purchases, but instalments she already owes are still due.',go(){S.paused=true;S.tab='control';S.item=0;checkout('A')}},
+ {t:'Flexible Plan',x:'Her pay arrives on the 15th and 29th, but LekasPay wants RM120 on 14 Dec. She moves most of it to after payday, and PayLens tests the new schedule before LekasPay decides. (Pause is switched off again.)',go(){S.paused=false;S.tab='flex';S.flex.pid=1;initRows();testFlex();if(S.flex.res&&S.flex.res.pass)sendFlex()}},
+ {t:'Credit Passport',x:'Her on-time repayments become a record she owns. She shares it with a bank, which pays RM5 to open it.',go(){S.tab='passport';share()}},
+ {t:'RefundGuard',x:'The Demo Store approves a return of the speaker. Her LekasPay balance drops at once instead of waiting for the refund.',go(){const pl=S.plans.find(x=>x.store&&x.item==='Bluetooth speaker'&&!x.ret);if(pl)giveBack(pl.id);S.tab='home'}},
+ {t:'Sell & Settle',x:'Fast-forward: she misses a SenangLater payment. PayLens refers her to a resale partner to sell something she owns. It never collects or negotiates debt.',go(){miss();S.quote=true;S.tab='settle'}}];
+function runTo(i){for(let j=0;j<=i;j++)if(!S.done[j]){TOUR[j].go();S.done[j]=true}}
+
+const ICON={home:'<path d="M4 11l8-7 8 7v9H4z"/>',control:'<path d="M5 7h14M5 17h14"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/>',flex:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',passport:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/>',settle:'<path d="M4 12h12M12 6l6 6-6 6"/>'};
+const TABS=[['home','Home'],['control','Control'],['flex','Plans'],['passport','Passport'],['settle','Settle']];
+
+function ring(){const e=eff(),u=Math.min(used(),e),f=e?u/e:0,R=78,C=2*Math.PI*R;
+  return `<div class="ring"><svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="${R}" fill="none" stroke="#e5e0d9" stroke-width="16"/>
+  <circle cx="100" cy="100" r="${R}" fill="none" stroke="${S.paused?'#bdb6ad':'#c8371e'}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C*(1-f)} ${C}" transform="rotate(-90 100 100)"/></svg>
+  <div class="c"><b>${S.paused?'Paused':rm(rem())}</b><span>${S.paused?'new BNPL on all apps':'left of '+rm(e)+' One Limit'}</span></div></div>`}
+function noteHTML(){return S.note?`<div class="note" role="status"><b>${S.note.t}</b>${S.note.x}</div>`:''}
+function planRows(btn){const a=active();if(!a.length)return '<p>No instalments due.</p>';
+  return a.map(pl=>`<div class="row"><div><b>${pl.item}</b><small>${P[pl.p].n} · ${rm(owed(pl))} owed · next ${rm(nextAmt(pl))} on ${fd(nextDue(pl))}</small></div>${btn?`<button class="pill" data-a="pay" data-v="${pl.id}">Pay ${rm(nextAmt(pl))}</button>`:''}</div>`).join('')}
+
+function onboard(){
+  if(S.ob===0)return `<div class="ring" style="margin-top:30px"><svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="56" fill="none" stroke="#c8371e" stroke-width="18"/><circle cx="75" cy="75" r="18" fill="#14110f"/></svg></div>
+   <p class="big" style="font-size:28px;text-align:center">One limit for all your BNPL apps</p><p class="muted" style="text-align:center">PayLens checks what you can really afford across every app, so you never borrow more than your pay can cover.</p>
+   <button class="btn" data-a="ob" data-v="1">Get started</button><p class="muted" style="font-size:13px;text-align:center">Demo profile: Aisyah, 23, part-time and freelance work</p>`;
+  if(S.ob===1)return `<p class="big">Verify it's you</p><p class="muted">Scan your MyKad and take a selfie. This demo simulates the check.</p>
+   <div class="kyc"><div class="ph"></div><i style="top:26px;width:130px"></i><i style="top:46px;width:96px"></i><i style="top:66px;width:150px"></i><i style="top:86px;width:70px"></i></div>
+   ${S.kyc?`<div class="card"><span class="chk">✓</span><b>Identity verified</b><p>MyKad and selfie match (simulated).</p></div><button class="btn" data-a="ob" data-v="2">Continue</button>`:`<button class="btn" data-a="kyc">Scan MyKad and selfie</button>`}`;
+  if(S.ob===2)return `<p class="big">Connect your BNPL apps</p><p class="muted">Each app sends your balance in masked form. PayLens only sees the total, and the apps never see each other's data.</p>
+   <div class="card">${['A','B'].map(k=>`<div class="sw"><div><b>${P[k].n}</b><small class="muted" style="display:block;font-size:13px">${rm(owedBy(k))} owed</small></div><button class="tg ${S.con[k]?'on':''}" data-a="con" data-v="${k}" aria-pressed="${S.con[k]}" aria-label="Connect ${P[k].n}"></button></div>`).join('')}</div>
+   <button class="btn" data-a="ob" data-v="3">I agree and connect</button><p class="muted" style="font-size:13px">You can disconnect at any time.</p>`;
+  return `<p class="big">Add your bank statement</p><p class="muted">PayLens reads your income and regular bills to forecast the next 30 days. Open finance bank sharing starts from 2028, so for now you upload it.</p>
+   <div class="card"><h4>Sample statement, Nov 2026</h4>${INC.map(e=>`<div class="row"><span>${e.t}</span><b>+${rm(e.a)} <small>${fd(e.d)}</small></b></div>`).join('')}
+   ${BILLS.map(e=>`<div class="row"><span>${e.t}</span><b>−${rm(e.a)} <small>${fd(e.d)}</small></b></div>`).join('')}<div class="row"><span>Day-to-day spending</span><b>about ${rm(DAILY)} a day</b></div></div>
+   <button class="btn" data-a="stmt">Calculate my One Limit</button>`}
+
+function app(){
+  if(S.ob<4)return onboard();
+  if(S.tab==='home')return `${noteHTML()}${ring()}<div class="card"><h4>Owed now: ${rm(used())} across ${new Set(active().map(p=>p.p)).size} apps</h4>${planRows(true)}</div>
+    <p class="muted" style="font-size:13px;margin-top:10px">Your One Limit is recalculated each time you add a new statement.</p>`;
+  if(S.tab==='control'){const e=S.cap||S.limit;return `${noteHTML()}<p class="big">Your controls</p>
+    <div class="card"><h4>Lower my limit</h4><p>Applies on every connected app at once.</p><input type="range" id="cap" min="100" max="${S.limit}" step="10" value="${e}" aria-label="My limit"><div class="row"><span>My limit</span><b id="capv">${rm(e)}</b></div></div>
+    <div class="card"><div class="sw"><div><h4 style="margin:0">Pause new BNPL</h4><p>On all apps until ${fd(30)} 2027</p></div><button class="tg ${S.paused?'on':''}" data-a="pause" aria-pressed="${S.paused}" aria-label="Pause new BNPL"></button></div>
+    <p>${S.paused?'New purchases are blocked. ':''}Instalments you already owe are still due:</p>${planRows(false)}</div>`}
+  if(S.tab==='flex'){const pl=S.plans.find(x=>x.id===S.flex.pid&&owed(x)>0)||active()[0];if(!pl)return '<p class="big">Plans</p><p class="muted">Nothing left to reschedule.</p>';
+    if(!S.flex.rows||S.flex.pid!==pl.id){S.flex.pid=pl.id;initRows()}const R=S.flex.res,opts=[7,9,16,23,37];
+    return `${noteHTML()}<p class="big">Flexible Plan</p><p class="muted">Equal instalments ignore when your pay arrives (15th and 29th). Propose your own schedule and PayLens tests it.</p>
+    <div class="card"><h4>Plan to change</h4>${active().map(x=>`<button class="pill" style="margin:4px 4px 0 0;${x.id===pl.id?'background:#14110f;color:#fff':''}" data-a="fpick" data-v="${x.id}">${x.item}</button>`).join('')}
+    <p style="margin-top:10px">${P[pl.p].n} standard: ${rm(nextAmt(pl))} on ${fd(nextDue(pl))}, then monthly. ${rm(owed(pl))} left to pay.</p></div>
+    <div class="card"><h4>Your proposal</h4>${S.flex.rows.map((r,i)=>`<div class="fr"><select data-in="fd" data-i="${i}" aria-label="Payment ${i+1} date">${opts.map(o=>`<option value="${o}" ${o===r.d?'selected':''}>${fd(o)}</option>`).join('')}</select><input type="number" inputmode="decimal" min="0" step="10" value="${r.a}" data-in="fa" data-i="${i}" aria-label="Payment ${i+1} amount"></div>`).join('')}
+    <p>Total <b id="fsum">${rm(sum(S.flex.rows.map(r=>r.a)))}</b> of ${rm(owed(pl))}</p><button class="btn alt" data-a="ftest">Test with PayLens</button>
+    ${R?`<div class="row" style="margin-top:8px"><span>Lowest balance, standard plan</span><b>${rm(R.std.v)} <small>${fd(R.std.i)}</small></b></div><div class="row"><span>Lowest balance, your plan</span><b class="${R.pass?'ok':'bad'}">${rm(R.mine.v)} <small>${fd(R.mine.i)}</small></b></div>
+     <p class="${R.pass?'ok':'bad'}"><b>${!R.sumOK?'The payments must add up to '+rm(owed(pl))+'.':R.pass?'Affordable: you stay above your '+rm(RES)+' reserve.':'Not affordable: you would drop below your '+rm(RES)+' reserve.'}</b></p>
+     ${R.pass&&!S.flex.sent?`<button class="btn" data-a="fsend">Send to ${P[pl.p].n}</button>`:''}${S.flex.sent?`<p>Sent. ${P[pl.p].n} decides.</p><button class="btn alt" data-a="facc">Demo: ${P[pl.p].n} accepts</button>`:''}`:''}</div>`}
+  if(S.tab==='passport'){const n=S.pass.on+S.pass.late;return `${noteHTML()}<p class="big">Credit Passport</p><p class="muted">Your BNPL repayment record, owned by you. Use it to show a bank you pay on time.</p>
+    <div class="card" style="border-color:#14110f"><h4>Aisyah · record since Jun 2026</h4><div class="dotrow">${Array.from({length:n},(_,i)=>`<i class="${i>=S.pass.on?'l':''}"></i>`).join('')}</div>
+    <div class="row"><span>On time</span><b>${S.pass.on} of ${n}</b></div><div class="row"><span>Late</span><b>${S.pass.late}</b></div><div class="row"><span>Apps</span><b>LekasPay, SenangLater</b></div></div>
+    ${S.pass.code?`<div class="card"><h4>Shared with Bank Demo</h4><p>Code <b class="mono" style="color:#14110f">${S.pass.code}</b></p><p>The bank pays RM5 to open the verified copy. It shows repayments only, not your statements.</p></div>`:`<button class="btn" data-a="share">Share with a bank</button><p class="muted" style="font-size:13px">Free for you. The bank pays RM5 per Passport you choose to share.</p>`}`}
+  const own=S.plans.filter(p=>!p.ret);
+  return `${noteHTML()}<p class="big">Sell & Settle</p>${!S.missed?`<p class="muted">Nothing is overdue. If you ever fall behind, you can sell something you own here to get back on track.</p><button class="btn alt" data-a="miss">Demo: miss a payment</button>`:
+    `<div class="card" style="border-color:#c8371e"><h4 class="bad">SenangLater RM90 overdue</h4><p>Missed on 20 Dec. Your BNPL can be suspended after two missed payments.</p></div>
+    <div class="card"><h4>Things you own that you could sell</h4>${own.map(p=>`<div class="row"><span>${p.item}</span><b>${rm(Math.round(p.total*.045)*10)}–${rm(Math.round(p.total*.06)*10)}</b></div>`).join('')}<p style="font-size:13px">Estimated resale value.</p>
+    ${S.quote?`<div class="note"><b>Referred to ReLoop</b>A resale partner will contact you with a quote. The money goes to you, and you decide what to repay. PayLens does not collect or negotiate debt.</div>`:`<button class="btn" data-a="quote">Get a quote from ReLoop</button>`}</div>`}`}
+
+function tabs(){return S.ob<4?'':TABS.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-a="tab" data-v="${k}" aria-label="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${l}</button>`).join('')}
+
+function shop(){const L=S.last;let r='';
+  if(L&&L.err)r=`<div class="res no"><h3>No PayLens check</h3><p>${L.err}</p></div>`;
+  else if(L)r=`<div class="res ${L.ok?'ok':'no'}"><h3>${P[L.k].n} ${L.ok?'approved':'declined'} the ${L.item.toLowerCase()} (${rm(L.amt)})</h3>
+    <p>PayLens said ${L.paused?'Aisyah has paused new BNPL, so the limit is RM0.':rm(L.before)+' of her One Limit was left, so '+P[L.k].n+' could approve up to '+rm(L.before)+', never above.'}</p>
+    ${!L.ok&&!L.paused?`<p>On its own records ${P[L.k].n} sees only ${rm(L.own)} owed. Without PayLens it would not know about her other BNPL debt.</p>`:''}
+    ${L.ok?`<p>${rm(L.after)} is now left for every app, including the other provider.</p>`:''}</div>`;
+  else r=`<div class="res"><h3>Pick an item, then a way to pay</h3><p>Each provider asks PayLens before deciding. Finish the phone setup first.</p></div>`;
+  const ord=S.plans.filter(p=>p.store);
+  return `<h2>Demo Store checkout</h2><p class="sub">A fictional shop with two fictional BNPL providers. Both use PayLens.</p>
+   <div class="items" role="radiogroup" aria-label="Item">${ITEMS.map((it,i)=>`<button class="item ${S.item===i?'on':''}" role="radio" aria-checked="${S.item===i}" data-a="item" data-v="${i}"><b>${it.n}</b><span>${rm(it.p)} or 3 × ${rm(it.p/3)}</span></button>`).join('')}</div>
+   <div class="pay"><button class="pA" data-a="buy" data-v="A">Pay with LekasPay</button><button class="pB" data-a="buy" data-v="B">Pay with SenangLater</button></div>${r}
+   ${ord.length?`<div class="orders"><b>Orders</b>${ord.map(p=>`<div><span>${p.item}, ${P[p.p].n}${p.ret?' (returned)':''}</span>${p.ret?'':`<button class="sbtn" data-a="ret" data-v="${p.id}">Approve a return</button>`}</div>`).join('')}</div>`:''}`}
+
+function engine(){const L=S.last&&!S.last.err?S.last:null,set=S.ob>=4;
+  return `<h2>PayLens engine</h2><p class="sub">What happens behind the phone. Providers see only the answer.</p>
+   <div class="eng"><div><div class="fig" id="fig"><svg id="chart" role="img" aria-label="30-day balance forecast"></svg></div></div>
+   <div class="eq">${set?`<div><span>Lowest balance before BNPL (${fd(BLOW.i)})</span><b>${rm(BLOW.v)}</b></div><div><span>Reserve, 15% of ${rm(NET)} income</span><b>−${rm(RES)}</b></div>
+    <div><span>Room for repayments each month</span><b>${rm(BLOW.v-RES)}</b></div><div><span>× 3 instalments, rounded down</span><b>${rm(LIMIT)}</b></div>
+    <div class="tot"><span>One Limit${S.cap?' (lowered by Aisyah)':''}</span><b>${rm(eff())}</b></div><div><span>Owed across apps</span><b>${rm(used())}</b></div><div class="tot"><span>Left to borrow</span><b style="color:var(--brick)">${rm(rem())}</b></div>`
+    :`<p>The forecast and One Limit appear after Aisyah uploads her bank statement (tour step 2).</p>`}</div></div>
+   <div class="agg"><div><h3>Secure aggregation, last check</h3>${L?`<p class="mono">LekasPay sends ${L.a} + ${L.mask} = ${L.a+L.mask}</p><p class="mono">SenangLater sends ${L.b} − ${L.mask} = ${L.b-L.mask}</p><p>The masks cancel, so PayLens learns only the total, ${rm(L.a+L.b)}. It never sees either balance alone.</p>`:'<p>Appears after the first checkout.</p>'}</div>
+   <div><h3>API call</h3>${L?`<pre class="mono">POST /v1/check
+{ "provider": "${P[L.k].n}",
+  "customer": "tok_8f2c…",
+  "amount": ${L.amt} }
+
+200 OK  ${L.ms} ms
+{ "remaining_limit": ${L.before},
+  "approve_up_to": ${L.before} }</pre>`:'<p>Appears after the first checkout.</p>'}</div></div>`}
+
+function draw(){const s=document.getElementById('chart');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const set=S.ob>=4,pts=set?path():BASE,m={l:8,r:12,t:22,b:26},mx=Math.max(...pts,1200)*1.08;
+  const x=d=>m.l+(W-m.l-m.r)*d/29,y=v=>m.t+(H-m.t-m.b)*(1-Math.max(v,0)/mx);
+  const line=pts.map((v,d)=>(d?'L':'M')+x(d).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+  const lo=lowOf(pts),narrow=W<520,ticks=narrow?[0,14,29]:[0,7,14,21,29];
+  const bl=BASE.map((v,d)=>(d?'L':'M')+x(d).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+  let g=`<path d="${line} L${x(29)} ${y(0)} L${x(0)} ${y(0)}Z" fill="var(--soft)"/>${set?`<path d="${bl}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="2 4"/>`:''}<path d="${line}" fill="none" stroke="var(--ink)" stroke-width="2.5" opacity="${set?1:.35}"/>`;
+  if(set){g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(RES)}" y2="${y(RES)}" stroke="var(--brick)" stroke-width="2" stroke-dasharray="6 5"/><text x="${W-m.r}" y="${y(RES)-7}" text-anchor="end" style="fill:var(--brick)">Reserve ${rm(RES)}</text>
+    <circle cx="${x(lo.i)}" cy="${y(lo.v)}" r="6" fill="var(--brick)"/><text x="${x(lo.i)+10}" y="${Math.max(y(lo.v),y(RES))+20}">Lowest after instalments ${rm(lo.v)}, ${fd(lo.i)}</text>`;
+    if(!narrow)g+=`<text x="${x(2)}" y="${m.t+4}">Solid: after BNPL instalments. Dotted: before.</text>`;
+    if(!narrow)INC.forEach(e=>{g+=`<text x="${x(e.d)}" y="${y(pts[e.d])-10}" text-anchor="middle">+${rm(e.a)}</text>`})}
+  else g+=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Forecast appears after step 2</text>`;
+  g+=ticks.map(d=>`<text x="${x(d)}" y="${H-6}" text-anchor="${d===0?'start':d===29?'end':'middle'}">${fd(d)}</text>`).join('');
+  s.innerHTML=g}
+
+function tour(){const i=S.step,T=TOUR[i],dn=!!S.done[i],last=i===TOUR.length-1;
+  return `<div><div class="n">Guided demo, step ${i+1} of ${TOUR.length}</div><h2>${T.t}</h2><p>${T.x}</p></div>
+   <div class="tbtn"><button data-a="back" ${i?'':'disabled'}>Back</button><button class="go" data-a="${dn?(last?'restart':'next'):'show'}">${dn?(last?'Restart demo':'Next step'):'Show me'}</button></div>
+   <div class="dots">${TOUR.map((_,j)=>`<button class="${j===i?'c':S.done[j]?'d':''}" data-a="jump" data-v="${j}" aria-label="Step ${j+1}"></button>`).join('')}</div>`}
+
+const $=id=>document.getElementById(id);
+function render(){const ab=$('ab'),keep=ab.scrollTop,tab=render.t;
+  $('tour').innerHTML=tour();ab.innerHTML=app();$('tabs').innerHTML=tabs();$('shop').innerHTML=shop();$('eng').innerHTML=engine();
+  ab.scrollTop=tab===S.tab+S.ob?keep:0;render.t=S.tab+S.ob;draw();
+  const f=$('fig');if(f&&!render.ro){render.ro=new ResizeObserver(draw)}if(f){render.ro.disconnect();render.ro.observe(f)}
+  try{window.claude?.hot?.snapshot?.(()=>S)}catch(e){}}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+  if(a==='ob')S.ob=+v;else if(a==='kyc')S.kyc=true;else if(a==='con')S.con[v]=!S.con[v];else if(a==='stmt'){statement();S.done[0]=S.done[1]=true}
+  else if(a==='tab'){S.tab=v;S.note=null}else if(a==='pay')pay(+v);else if(a==='pause'){S.paused=!S.paused;S.note=S.paused?{t:'New BNPL paused on all apps',x:'Until '+fd(30)+' 2027. Instalments you owe are still due.'}:null}
+  else if(a==='fpick'){S.flex.pid=+v;initRows()}else if(a==='ftest')testFlex();else if(a==='fsend')sendFlex();else if(a==='facc')acceptFlex();
+  else if(a==='share')share();else if(a==='miss')miss();else if(a==='quote')S.quote=true;
+  else if(a==='item')S.item=+v;else if(a==='buy')checkout(v);else if(a==='ret')giveBack(+v);
+  else if(a==='show')runTo(S.step);else if(a==='next')S.step=Math.min(S.step+1,TOUR.length-1);else if(a==='back')S.step=Math.max(0,S.step-1);
+  else if(a==='jump')S.step=+v;else if(a==='restart')S=fresh();
+  render()});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='cap'){S.cap=+t.value>=S.limit?null:+t.value;$('capv').textContent=rm(+t.value)}
+  else if(t.dataset.in==='fa'){S.flex.rows[+t.dataset.i].a=Math.max(0,parseFloat(t.value)||0);S.flex.res=null;S.flex.sent=false;const f=$('fsum');if(f)f.textContent=rm(sum(S.flex.rows.map(r=>r.a)))}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='cap'){S.note={t:'Your limit is now '+rm(eff()),x:'It applies on LekasPay and SenangLater at once.'};render()}
+  else if(t.dataset.in==='fd'){S.flex.rows[+t.dataset.i].d=+t.value;S.flex.res=null;S.flex.sent=false;render()}
+  else if(t.dataset.in==='fa')render()});
+const start=d=>{if(d&&d.plans)S=d;render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>
